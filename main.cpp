@@ -1,11 +1,12 @@
 #include <iostream>
 #include <SDL.h>
 #include <stdio.h>
-#include <SDL2/SDL_ttf.h>
+#include <SDL_ttf.h>
 #include <vector>
 #include <fstream>
 #include <cctype> // For std::tolower()
 #include <algorithm> // Delete after refactoring save input.
+#include <cstring>
 
 #define SCREEN_WIDTH 1280
 #define SCREEN_HEIGHT 960
@@ -145,7 +146,14 @@ int main(int argc, char* argv[]) {
   }
 
   // Set Font
-  TTF_Font* font = TTF_OpenFont("Fonts/SourceCodePro-VariableFont_wght.ttf", 32);
+  char* basePath = SDL_GetBasePath();
+  std::string fontPath = "Fonts/SourceCodePro-VariableFont_wght.ttf";
+  if (basePath) {
+    fontPath = std::string(basePath) + "Fonts/SourceCodePro-VariableFont_wght.ttf";
+    SDL_free(basePath);
+  }
+
+  TTF_Font* font = TTF_OpenFont(fontPath.c_str(), 32);
   if (!font) {
     std::cerr << "Font Load Error: " << TTF_GetError() << std::endl;
     SDL_DestroyRenderer(renderer);
